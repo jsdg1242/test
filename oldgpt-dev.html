@@ -747,6 +747,7 @@
       flex-direction: column;
       align-items: center;
       pointer-events: none;
+      background-color: transparent;
     }
 
     .control-btn {
@@ -906,7 +907,11 @@
       .message-row.user .message-actions {
         opacity: 1;
       }
+      .input-area {
+        background-color: var(--bg-main);
+      }
       .input-dock-solid {
+        background-color: var(--bg-main);
         padding: 0.35rem 12px max(var(--safe-bottom), 0.5rem);
         border-top: 1px solid var(--border-msg);
       }
@@ -916,6 +921,7 @@
       .disclaimer {
         font-size: 11px;
         margin-top: 4px;
+        margin-bottom: 0;
       }
       .chat-container {
         padding-bottom: calc(155px + var(--safe-bottom));
