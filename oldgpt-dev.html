@@ -771,7 +771,7 @@
     .input-dock-solid {
       width: 100%;
       background-color: var(--bg-main);
-      padding: 0.35rem 16px calc(var(--safe-bottom) + 0.5rem);
+      padding: 0.35rem 16px max(var(--safe-bottom), 0.5rem);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -827,11 +827,11 @@
     }
 
     .disclaimer {
-      margin-top: 8px;
+      margin-top: 6px;
       font-size: 12px;
       color: var(--text-disclaimer);
       text-align: center;
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
     .disclaimer a {
@@ -865,7 +865,7 @@
         width: 270px;
         max-width: 82vw;
         padding-top: calc(var(--safe-top) + 1rem);
-        padding-bottom: calc(var(--safe-bottom) + 0.5rem);
+        padding-bottom: max(var(--safe-bottom), 0.5rem);
         transform: translateX(-100%);
         box-shadow: 4px 0 24px rgba(0, 0, 0, 0.45);
       }
@@ -907,7 +907,7 @@
         opacity: 1;
       }
       .input-dock-solid {
-        padding: 0.35rem 12px calc(var(--safe-bottom) + 0.5rem);
+        padding: 0.35rem 12px max(var(--safe-bottom), 0.5rem);
         border-top: 1px solid var(--border-msg);
       }
       .input-box {
@@ -915,7 +915,7 @@
       }
       .disclaimer {
         font-size: 11px;
-        margin-top: 6px;
+        margin-top: 4px;
       }
       .chat-container {
         padding-bottom: calc(155px + var(--safe-bottom));
