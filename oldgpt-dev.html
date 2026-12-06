@@ -301,11 +301,12 @@
       display: none;
       align-items: center;
       justify-content: space-between;
-      height: calc(44px + var(--safe-top) + 1rem);
-      padding: calc(var(--safe-top) + 1rem) 10px 0;
+      min-height: calc(44px + var(--safe-top) + 1rem);
+      padding: calc(var(--safe-top) + 1rem) 10px 4px;
       border-bottom: 1px solid var(--border-msg);
       background-color: var(--bg-main);
       flex-shrink: 0;
+      z-index: 20;
     }
 
     .mobile-header button {
@@ -770,7 +771,7 @@
     .input-dock-solid {
       width: 100%;
       background-color: var(--bg-main);
-      padding: 0.3rem 16px calc(20px + var(--safe-bottom));
+      padding: 0.35rem 16px calc(var(--safe-bottom) + 0.5rem);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -826,7 +827,7 @@
     }
 
     .disclaimer {
-      margin-top: 10px;
+      margin-top: 8px;
       font-size: 12px;
       color: var(--text-disclaimer);
       text-align: center;
@@ -855,7 +856,7 @@
     }
 
     /* Mobile & Add-to-Home-Screen Safe-Area Support */
-    @media (max-width: 768px) {
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
       .sidebar {
         position: fixed;
         top: 0;
@@ -1806,6 +1807,8 @@
       const container = document.getElementById('chatContainer');
       let fullReply = '';
 
+      const validHistory = chat.messages.filter(m => m && typeof m.content === 'string' && m.content.trim() !== '');
+
       try {
         const response = await fetch(API_ENDPOINT, {
           method: 'POST',
@@ -1818,7 +1821,7 @@
             model: API_MODEL,
             messages: [
               { role: 'system', content: 'You are ChatGPT, a large language model trained by OpenAI.' },
-              ...chat.messages
+              ...validHistory
             ],
             stream: true
           })
@@ -1850,7 +1853,7 @@
             try {
               const parsed = JSON.parse(dataStr);
               const delta = parsed.choices?.[0]?.delta?.content;
-              if (delta) {
+              if (typeof delta === 'string' && delta.length > 0) {
                 fullReply += delta;
                 contentEl.innerHTML = `<p>${escapeHtml(fullReply)}<span class="cursor"></span></p>`;
                 container.scrollTop = container.scrollHeight;
@@ -1859,16 +1862,23 @@
           }
         }
 
-        contentEl.innerHTML = formatMarkdown2022(fullReply);
-        if (actionsEl) actionsEl.style.display = 'flex';
-        chat.messages.push({ role: 'assistant', content: fullReply });
-        persistChats();
+        if (fullReply.trim().length > 0) {
+          contentEl.innerHTML = formatMarkdown2022(fullReply);
+          if (actionsEl) actionsEl.style.display = 'flex';
+          chat.messages.push({ role: 'assistant', content: fullReply });
+          persistChats();
+        } else {
+          contentEl.classList.add('error-text');
+          contentEl.textContent = '(No response text returned — try regenerating.)';
+        }
       } catch (err) {
         if (err.name === 'AbortError') {
-          contentEl.innerHTML = formatMarkdown2022(fullReply || '(Stopped)');
-          if (fullReply) {
+          if (fullReply.trim().length > 0) {
+            contentEl.innerHTML = formatMarkdown2022(fullReply);
             chat.messages.push({ role: 'assistant', content: fullReply });
             persistChats();
+          } else {
+            contentEl.innerHTML = '<p>(Stopped)</p>';
           }
           if (actionsEl) actionsEl.style.display = 'flex';
         } else {
